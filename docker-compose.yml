@@ -1,24 +1,28 @@
-version: "3.5"
-services:
-  web-fe:
-    build: .
-    command: python app.py
-    ports:
-      - target: 5000
-        published: 5000
-    networks:
-      - counter-net
-    volumes:
-      - type: volume
-        source: counter-vol
-        target: /code
-  redis:
-    image: "redis:alpine"
-    networks:
-      counter-net:
+version: "3.5"                       # Docker Compose file version (Mandatory for Docker Compose)
+services:                            # Define services 
+  web-fe:                            # Frontend service
+    build: .                         # Build from Dockerfile in current directory
+    image: "counter-web-fe:latest"   # Image name
+    container_name: "web-fe"         # Container name
+    command: python app.py           # Command to run the service
+    ports:                           # Expose port 5000 
+      - target: 5000                 # Port inside the container
+        published: 5000              # Port on the host machine
+    networks:                        # Connect to the network
+      - frontend-net                 # Frontend network
+      - backend-net                  # Backend network
+    volumes:                         # Mount volumes
+      - type: volume                 # Volume type
+        source: counter-vol          # Volume name    
+        target: /code                # Target path inside the container
+  redis:                             # Redis service      
+    image: "redis:alpine"            # Use the official Redis image
+    networks:                        # Connect to the network
+      - backend-net                  # Network name
 
-networks:
-  counter-net:
-
-volumes:
-  counter-vol:
+networks:                            # Define networks
+  frontend-net:                      # Network name  
+  backend-net:                       # Network name
+    internal: true                   # Internal network, not exposed to the internet
+volumes:                             # Define volumes
+  counter-vol:                       # Volume name  
